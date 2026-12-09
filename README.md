@@ -54,4 +54,6 @@ Em breve: `docker compose up`.
 
 ## Licença
 
-[MIT](LICENSE)
+© 2026 Anna Clara Rodrigues Peres. Todos os direitos reservados.
+
+O código está público para consulta e avaliação. Não é permitido copiar, modificar ou distribuir sem autorização.
