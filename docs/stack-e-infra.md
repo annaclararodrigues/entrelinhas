@@ -47,13 +47,17 @@ entrelinhas/
 
 - Back: build e testes (Testcontainers roda no runner do GitHub)
 - Front: lint, testes e build
-- Workflows separados por pasta (`backend/**`, `frontend/**`), para não rodar tudo à toa
-- Proteção de branch na `main`: o PR só entra com o CI verde
+- Um workflow só (`ci.yml`): cada job roda apenas quando a sua pasta muda (`backend/**`, `frontend/**`), para não rodar tudo à toa
+- Um job final, `CI OK`, sempre roda e é o único check obrigatório. Assim um PR só de documentação não fica travado esperando um check que nunca roda
+- Ruleset na `main`: exige PR e o check `CI OK`, bloqueia push direto e force push
 
-**CD, no merge para a `main`**
+**Branches:** sem `develop`. A `main` é a única branch de longa duração e cada tarefa sai dela. Com o CI e o ruleset, a `main` está sempre estável
 
-- Back: gera a imagem Docker, publica no GitHub Container Registry e dispara o deploy no Render
-- Front: deploy automático pelo Cloudflare Pages ou Vercel a cada push na `main`
+**CD, por tag de versão no fechamento de cada módulo** (ex.: `v0.1.0` no fim do Módulo 0)
+
+- Um merge na `main` não publica nada; o deploy acontece quando o módulo fecha e recebe a tag
+- Back: a tag gera a imagem Docker, publica no GitHub Container Registry e dispara o deploy no Render
+- Front: deploy no Cloudflare Pages ou na Vercel disparado pela mesma tag
 
 ## Hospedagem
 

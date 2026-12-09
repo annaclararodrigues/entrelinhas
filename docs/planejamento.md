@@ -91,7 +91,7 @@ Regra: um módulo só começa quando o anterior está fechado (checklist de fech
 **Objetivo:** projeto no ar e apresentável.
 
 - Decisão a fechar: front no Cloudflare Pages ou na Vercel
-- Banco no Neon, back no Render, CD no merge para a `main`
+- Banco no Neon, back no Render, CD por tag de versão no fechamento de cada módulo
 - Usuário de teste com dados de exemplo (seed)
 - README de vitrine: prints, GIF da funcionalidade principal, link da demo, como rodar, decisões e roadmap
 - Post no LinkedIn e projeto fixado no perfil do GitHub
