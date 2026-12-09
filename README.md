@@ -26,7 +26,7 @@ Recomendações automáticas sugerem livros do mesmo gênero ou autor, mas não 
 
 ## Como o projeto é construído
 
-O projeto é desenvolvido em módulos, cada um com o ciclo completo: **planejar → refinar → implementar → fechar**. Cada módulo é um épico no [board do projeto](#), quebrado em tarefas com regras de negócio, critérios de aceite e Definition of Done. As decisões ficam registradas em ADRs.
+O projeto é desenvolvido em módulos, cada um com o ciclo completo: **planejar → refinar → implementar → fechar**. Cada módulo é um épico no [board do projeto](https://github.com/users/annaclararodrigues/projects/2), quebrado em tarefas com regras de negócio, critérios de aceite e Definition of Done. As decisões ficam registradas em ADRs.
 
 | Documento | Conteúdo |
 | --- | --- |
