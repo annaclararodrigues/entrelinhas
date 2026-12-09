@@ -1,0 +1,2 @@
+-- Migration inicial: valida que o Flyway está configurado.
+-- As tabelas do domínio chegam nos próximos módulos, uma migration por mudança.

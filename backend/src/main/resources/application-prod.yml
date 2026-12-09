@@ -1,0 +1,6 @@
+# Tudo vem de variáveis de ambiente (Render). A aplicação não sobe se alguma faltar
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
