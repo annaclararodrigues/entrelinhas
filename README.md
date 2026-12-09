@@ -50,7 +50,33 @@ O projeto é desenvolvido em módulos, cada um com o ciclo completo: **planejar 
 
 ## Como rodar
 
-Em breve: `docker compose up`.
+Só é preciso ter o [Docker](https://www.docker.com/products/docker-desktop/) instalado.
+
+```bash
+git clone https://github.com/annaclararodrigues/entrelinhas.git
+cd entrelinhas
+docker compose up --build
+```
+
+A primeira vez demora alguns minutos (download das imagens e build). Depois:
+
+| O quê | Onde |
+| --- | --- |
+| Aplicação | http://localhost:8081 |
+| Documentação da API (Swagger) | http://localhost:8080/swagger-ui.html |
+| Postgres | `localhost:5433`, banco/usuário/senha `entrelinhas` |
+
+Para parar: `docker compose down` (os dados continuam salvos). Para apagar também os dados: `docker compose down -v`.
+
+### Desenvolvimento
+
+Para editar o código com recarga automática, suba só o banco e rode back e front direto na máquina (Java 21 e Node 22.22+):
+
+```bash
+docker compose up -d postgres
+cd backend && ./mvnw spring-boot:run   # http://localhost:8080
+cd frontend && npm install && npm start  # http://localhost:4200
+```
 
 ## Licença
 
