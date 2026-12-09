@@ -1,4 +1,4 @@
-# Tudo vem de variáveis de ambiente (Render). A aplicação não sobe se alguma faltar
+# Everything comes from environment variables (Render). The app fails to start if any is missing
 spring:
   datasource:
     url: ${DB_URL}

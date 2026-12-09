@@ -6,7 +6,7 @@ spring:
   jpa:
     open-in-view: false
     hibernate:
-      # O Flyway é o único dono da estrutura do banco; o Hibernate só confere se as entidades batem com ela
+      # Flyway owns the schema; Hibernate only checks that the entities match it
       ddl-auto: validate
   flyway:
     locations: classpath:db/migration

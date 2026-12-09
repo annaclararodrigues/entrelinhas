@@ -1,4 +1,4 @@
-# Postgres local do docker-compose.yml. Valores só de desenvolvimento, não são segredos
+# Local Postgres from docker-compose.yml. Development-only values, not secrets
 spring:
   datasource:
     url: jdbc:postgresql://localhost:5433/entrelinhas

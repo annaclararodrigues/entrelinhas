@@ -7,7 +7,7 @@ on:
 
 concurrency:
   group: ci-${{ github.ref }}
-  # Em PR, um push novo torna a execução antiga inútil; na main, cada merge precisa do seu resultado
+  # On PRs a new push makes the previous run useless; on main every merge needs its own result
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
@@ -48,7 +48,7 @@ jobs:
       - name: Build and test
         run: ./mvnw -B verify
 
-  # Único check obrigatório na main: passa se todos os jobs passaram ou foram pulados
+  # The only required check on main: passes when every job succeeded or was skipped
   ci-ok:
     name: CI OK
     needs: [changes, backend]
@@ -58,6 +58,6 @@ jobs:
       - name: Check job results
         run: |
           if [[ "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}" == "true" ]]; then
-            echo "Algum job falhou ou foi cancelado"
+            echo "A job failed or was cancelled"
             exit 1
           fi

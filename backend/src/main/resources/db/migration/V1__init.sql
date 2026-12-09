@@ -1,2 +1,2 @@
--- Migration inicial: valida que o Flyway está configurado.
--- As tabelas do domínio chegam nos próximos módulos, uma migration por mudança.
+-- Initial migration: checks that Flyway is set up.
+-- Domain tables come in the next modules, one migration per change.

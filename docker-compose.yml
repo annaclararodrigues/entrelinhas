@@ -1,4 +1,4 @@
-# Ambiente local. Por enquanto só o banco; o back e o front entram na tarefa #6.
+# Local environment. Database only for now; backend and frontend come in task #6.
 services:
   postgres:
     image: postgres:17-alpine
@@ -7,7 +7,7 @@ services:
       POSTGRES_USER: entrelinhas
       POSTGRES_PASSWORD: entrelinhas
     ports:
-      - "5433:5432"  # 5433 na máquina, para não conflitar com um Postgres instalado localmente
+      - "5433:5432"  # 5433 on the host to avoid clashing with a locally installed Postgres
     volumes:
       - postgres-data:/var/lib/postgresql/data
     healthcheck:
