@@ -45,7 +45,7 @@ Regra: um módulo só começa quando o anterior está fechado (checklist de fech
 
 **Objetivo:** cadastro, login e proteção de rotas.
 
-- Back: cadastro (nome, e-mail, senha), login que devolve JWT, filtro de autenticação, endpoint "meu usuário", tratamento global de erros
+- Back: cadastro (nome, e-mail, senha), login que devolve JWT, filtro de autenticação com Spring Security, endpoint "meu usuário" (o tratamento global de erros já foi feito no Módulo 0)
 - Front: telas de cadastro e login, interceptor que envia o token, guard de rotas protegidas, logout
 - Regras a refinar: formato e unicidade do e-mail, força da senha, expiração do token, mensagens de erro que não revelam se o e-mail existe
 - Fora do escopo: login com Google, recuperação de senha, refresh token (backlog)
@@ -122,8 +122,8 @@ Tópicos que costumam separar júnior de pleno, aplicados no Entrelinhas:
 
 | # | Módulo | Situação |
 | --- | --- | --- |
-| 0 | Fundação | Decisões fechadas; falta executar |
-| 1 | Autenticação | Não iniciado |
+| 0 | Fundação | Fechado (v0.1.0) |
+| 1 | Autenticação | Próximo |
 | 2 | Livros | Não iniciado |
 | 3 | Estante | Não iniciado |
 | 4 | Ligações | Não iniciado |
