@@ -1,0 +1,6 @@
+# Local Postgres from docker-compose.yml. Development-only values, not secrets
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5433/entrelinhas
+    username: entrelinhas
+    password: entrelinhas

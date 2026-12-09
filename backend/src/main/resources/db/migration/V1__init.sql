@@ -1,0 +1,2 @@
+-- Initial migration: checks that Flyway is set up.
+-- Domain tables come in the next modules, one migration per change.
