@@ -1,4 +1,5 @@
-# Local environment. Database only for now; backend and frontend come in task #6.
+# Runs the whole project locally: docker compose up
+# Local development values only; production settings come from environment variables (see .env.example)
 services:
   postgres:
     image: postgres:17-alpine
@@ -15,6 +16,34 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  backend:
+    build: ./backend
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:postgresql://postgres:5432/entrelinhas
+      DB_USERNAME: entrelinhas
+      DB_PASSWORD: entrelinhas
+      CORS_ALLOWED_ORIGINS: http://localhost:8081
+    ports:
+      - "8080:8080"  # exposed for Swagger UI; the frontend reaches it through Nginx
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health || exit 1"]
+      interval: 5s
+      timeout: 3s
+      start_period: 30s
+      retries: 10
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "8081:80"
+    depends_on:
+      backend:
+        condition: service_healthy
 
 volumes:
   postgres-data:
