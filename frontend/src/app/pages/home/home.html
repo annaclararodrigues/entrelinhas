@@ -1,0 +1,35 @@
+<mat-card appearance="outlined">
+  <mat-card-header>
+    <mat-card-title>Bem-vindo ao Entrelinhas</mat-card-title>
+    <mat-card-subtitle>Livros conectados por quem os leu</mat-card-subtitle>
+  </mat-card-header>
+
+  <mat-card-content>
+    @switch (status()) {
+      @case ('loading') {
+        <p class="status" data-testid="api-status">
+          <mat-spinner diameter="20" />
+          Verificando a API...
+        </p>
+      }
+      @case ('up') {
+        <p class="status up" data-testid="api-status">
+          <mat-icon>check_circle</mat-icon>
+          API no ar
+        </p>
+      }
+      @case ('down') {
+        <p class="status down" data-testid="api-status">
+          <mat-icon>error</mat-icon>
+          Não foi possível conectar à API. Tente novamente em alguns instantes.
+        </p>
+      }
+    }
+  </mat-card-content>
+
+  @if (status() === 'down') {
+    <mat-card-actions>
+      <button matButton (click)="checkApi()">Tentar novamente</button>
+    </mat-card-actions>
+  }
+</mat-card>
