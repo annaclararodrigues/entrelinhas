@@ -2,7 +2,7 @@
 
 Atualizado em 02/12/2026
 
-Decisões fechadas antes do Módulo 0. Cada uma vira um ADR no `docs/adr/` do repositório.
+Decisões fechadas antes do Módulo 0, registradas com contexto e opções nos [ADRs](adr/README.md).
 
 ## Decisões
 

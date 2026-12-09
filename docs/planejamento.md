@@ -37,7 +37,7 @@ Regra: um módulo só começa quando o anterior está fechado (checklist de fech
 - `frontend/`: projeto Angular com Angular Material, roteamento e layout base (barra superior e área de conteúdo)
 - `docker-compose.yml` subindo Postgres, back e front
 - CI no GitHub Actions para back e front; proteção da branch `main`
-- Documentação: README inicial, `docs/visao-do-produto.md`, ADRs 001 a 003 (monorepo, hospedagem, Angular Material)
+- Documentação: README inicial, `docs/visao-do-produto.md`, ADRs 001 a 004 (monorepo, REST, hospedagem, Angular Material)
 
 **Pronto quando:** `docker compose up` sobe tudo, o front chama o endpoint de saúde do back e um PR de teste passa pelo CI.
 
