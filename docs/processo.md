@@ -107,7 +107,7 @@ Para cada tarefa:
 - [ ] `docs/modulos/NN-nome.md` atualizado com o que mudou em relação ao planejado
 - [ ] README atualizado (funcionalidades, prints novos, roadmap)
 - [ ] `docker compose up` funcionando do zero
-- [ ] Tag de versão (opcional): `v0.N.0` com uma Release no GitHub listando o que entrou
+- [ ] Tag de versão `v0.N.0` com uma Release no GitHub listando o que entrou (a partir do Módulo 6, a tag também dispara o deploy)
 - [ ] Situação atualizada em [planejamento.md](planejamento.md#situação)
 
 ## 3. Issues

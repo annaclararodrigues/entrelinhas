@@ -40,7 +40,7 @@ O projeto é desenvolvido em módulos, cada um com o ciclo completo: **planejar 
 
 ## Roadmap
 
-- [ ] Módulo 0 — Fundação
+- [x] Módulo 0 — Fundação (v0.1.0)
 - [ ] Módulo 1 — Autenticação
 - [ ] Módulo 2 — Livros
 - [ ] Módulo 3 — Estante
