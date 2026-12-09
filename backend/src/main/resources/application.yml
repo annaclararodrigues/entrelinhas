@@ -10,3 +10,12 @@ spring:
       ddl-auto: validate
   flyway:
     locations: classpath:db/migration
+  web:
+    # API messages (including validation errors) are always in English
+    locale: en
+    locale-resolver: fixed
+
+springdoc:
+  paths-to-match: /api/**
+  swagger-ui:
+    path: /swagger-ui.html
