@@ -15,14 +15,14 @@ O mapa do projeto inteiro: módulos em ordem, o que cada um entrega e quais docu
 | # | Módulo | Milestone | Entrega em uma frase |
 | --- | --- | --- | --- |
 | 0 | Fundação | MVP | Repositório pronto: back e front sobem com Docker Compose e o CI roda em todo PR |
-| 1 | Autenticação | MVP | A pessoa cria conta, entra e acessa telas protegidas |
+| 1 | Autenticação | MVP | A pessoa cria conta, confirma o e-mail, entra, recupera a senha e acessa telas protegidas |
 | 2 | Livros | MVP | A pessoa busca um livro e vê os detalhes dele |
 | 3 | Estante | MVP | A pessoa organiza os livros em Quero ler / Lendo / Lido, com progresso e avaliação |
 | 4 | Ligações | MVP | A pessoa liga um livro a outro, com afinidades e motivo opcional |
 | 5 | Votos | MVP | A comunidade vota nas ligações, e as melhores sobem |
 | 6 | Deploy e lançamento | MVP | Demo no ar, README de vitrine e post no LinkedIn |
 | 7 | Back-end de pleno | v2 | Concorrência no voto, cache no ranking, evento via RabbitMQ, observabilidade |
-| 8+ | Módulos da v2 e v3 | v2 / v3 | Busca por afinidades, passagens com OCR, trilhas, favoritos, clube sem spoilers |
+| 8+ | Módulos da v2 e v3 | v2 / v3 | Moderação, busca por afinidades, passagens com OCR, trilhas, favoritos, clube sem spoilers |
 
 Regra: um módulo só começa quando o anterior está fechado (checklist de fechamento no [guia de processo](processo.md#4-fechar-o-módulo)).
 
@@ -43,12 +43,12 @@ Regra: um módulo só começa quando o anterior está fechado (checklist de fech
 
 ### Módulo 1 — Autenticação
 
-**Objetivo:** cadastro, login e proteção de rotas.
+**Objetivo:** cadastro com confirmação de e-mail, login, recuperação de senha e proteção de rotas.
 
-- Back: cadastro (nome, e-mail, senha), login que devolve JWT, filtro de autenticação com Spring Security, endpoint "meu usuário" (o tratamento global de erros já foi feito no Módulo 0)
-- Front: telas de cadastro e login, interceptor que envia o token, guard de rotas protegidas, logout
+- Back: cadastro (nome, e-mail, senha), login que devolve um JWT de acesso e um token de renovação com rotação, filtro de autenticação com Spring Security, endpoint "meu usuário", envio de e-mail (Gmail API em produção, Mailpit em desenvolvimento), confirmação de e-mail e recuperação de senha (o tratamento global de erros já foi feito no Módulo 0)
+- Front: telas de cadastro, login, esqueci a senha, nova senha e confirmação de e-mail, interceptor que envia o token, guard de rotas protegidas, logout
 - Regras a refinar: formato e unicidade do e-mail, força da senha, expiração do token, mensagens de erro que não revelam se o e-mail existe
-- Fora do escopo: login com Google, recuperação de senha, refresh token (backlog)
+- Fora do escopo: login com Google, limite de tentativas de login (Módulo 7)
 
 ### Módulo 2 — Livros
 
@@ -104,6 +104,16 @@ Tópicos que costumam separar júnior de pleno, aplicados no Entrelinhas:
 - Cache do ranking de ligações com Redis
 - Evento "livro marcado como lido" via RabbitMQ
 - Observabilidade: logs estruturados, métricas do Actuator
+- Segurança da autenticação: limite de tentativas de login, consulta à Pwned Passwords no cadastro
+
+## Moderação (v2)
+
+Autorização por papéis, além da autenticação do Módulo 1. Só faz sentido depois que existe conteúdo escrito pelos leitores (ligações e motivos, Módulos 4 e 5).
+
+- Papel `ADMIN` na tabela `readers` (migration com `default 'READER'`) e como claim no JWT
+- Rotas de moderação protegidas com `@PreAuthorize`
+- Denúncia de ligações pelos leitores e fila de moderação
+- Remoção de ligações e motivos, e bloqueio de contas
 
 ## Documentação do projeto
 
@@ -123,7 +133,7 @@ Tópicos que costumam separar júnior de pleno, aplicados no Entrelinhas:
 | # | Módulo | Situação |
 | --- | --- | --- |
 | 0 | Fundação | Fechado (v0.1.0) |
-| 1 | Autenticação | Próximo |
+| 1 | Autenticação | Planejando |
 | 2 | Livros | Não iniciado |
 | 3 | Estante | Não iniciado |
 | 4 | Ligações | Não iniciado |
