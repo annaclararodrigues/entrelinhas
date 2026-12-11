@@ -21,8 +21,8 @@ class CorsConfigTest {
 
 	@Test
 	void allowsTheFrontendOrigin() throws Exception {
-		mockMvc.perform(options("/api/health")
-				.header(HttpHeaders.ORIGIN, "http://localhost:4200")
+		mockMvc
+			.perform(options("/api/health").header(HttpHeaders.ORIGIN, "http://localhost:4200")
 				.header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "GET"))
 			.andExpect(status().isOk())
 			.andExpect(header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, "http://localhost:4200"));
@@ -30,8 +30,8 @@ class CorsConfigTest {
 
 	@Test
 	void rejectsOtherOrigins() throws Exception {
-		mockMvc.perform(options("/api/health")
-				.header(HttpHeaders.ORIGIN, "https://evil.example.com")
+		mockMvc
+			.perform(options("/api/health").header(HttpHeaders.ORIGIN, "https://evil.example.com")
 				.header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "GET"))
 			.andExpect(status().isForbidden())
 			.andExpect(header().doesNotExist(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN));

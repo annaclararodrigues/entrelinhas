@@ -8,7 +8,8 @@ import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 /**
- * Lets the frontend, served from another origin, call the API. Only the configured origins are allowed.
+ * Lets the frontend, served from another origin, call the API. Only the configured
+ * origins are allowed.
  */
 @Configuration(proxyBeanMethods = false)
 public class CorsConfig implements WebMvcConfigurer {

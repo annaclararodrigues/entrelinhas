@@ -32,11 +32,9 @@ class GlobalExceptionHandlerTest {
 
 	@Test
 	void invalidRequestReturns400WithInvalidFields() throws Exception {
-		mockMvc.perform(post("/test/validation")
-				.contentType(MediaType.APPLICATION_JSON)
-				.content("""
-						{"title": "", "pages": -1}
-						"""))
+		mockMvc.perform(post("/test/validation").contentType(MediaType.APPLICATION_JSON).content("""
+				{"title": "", "pages": -1}
+				"""))
 			.andExpect(status().isBadRequest())
 			.andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
 			.andExpect(jsonPath("$.status").value(400))
@@ -68,9 +66,7 @@ class GlobalExceptionHandlerTest {
 
 	@Test
 	void malformedJsonIsHandledByTheBaseClass() throws Exception {
-		mockMvc.perform(post("/test/validation")
-				.contentType(MediaType.APPLICATION_JSON)
-				.content("{not json"))
+		mockMvc.perform(post("/test/validation").contentType(MediaType.APPLICATION_JSON).content("{not json"))
 			.andExpect(status().isBadRequest())
 			.andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON));
 	}

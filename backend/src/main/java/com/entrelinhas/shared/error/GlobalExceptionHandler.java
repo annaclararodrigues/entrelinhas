@@ -16,8 +16,9 @@ import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 /**
- * Turns every error into an RFC 9457 Problem Details response.
- * The base class already covers Spring MVC's own exceptions (malformed JSON, unsupported method, unknown route...).
+ * Turns every error into an RFC 9457 Problem Details response. The base class already
+ * covers Spring MVC's own exceptions (malformed JSON, unsupported method, unknown
+ * route...).
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
@@ -27,7 +28,9 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 	@Override
 	protected ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException ex,
 			HttpHeaders headers, HttpStatusCode status, WebRequest request) {
-		List<FieldError> errors = ex.getBindingResult().getFieldErrors().stream()
+		List<FieldError> errors = ex.getBindingResult()
+			.getFieldErrors()
+			.stream()
 			.map(error -> new FieldError(error.getField(), error.getDefaultMessage()))
 			.toList();
 
