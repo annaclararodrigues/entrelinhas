@@ -15,6 +15,11 @@ spring:
     locale: en
     locale-resolver: fixed
 
+app:
+  jwt:
+    issuer: entrelinhas
+    access-token-ttl: 1h
+
 springdoc:
   paths-to-match: /api/**
   swagger-ui:
