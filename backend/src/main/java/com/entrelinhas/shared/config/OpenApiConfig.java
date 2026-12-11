@@ -10,8 +10,7 @@ public class OpenApiConfig {
 
 	@Bean
 	OpenAPI entrelinhasOpenApi() {
-		return new OpenAPI().info(new Info()
-			.title("Entrelinhas API")
+		return new OpenAPI().info(new Info().title("Entrelinhas API")
 			.description("Bookshelf with community-voted links between books")
 			.version("v1"));
 	}
