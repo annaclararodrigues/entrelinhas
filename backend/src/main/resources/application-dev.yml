@@ -8,3 +8,6 @@ spring:
 app:
   cors:
     allowed-origins: http://localhost:4200
+  jwt:
+    # Development-only key; production reads JWT_SECRET
+    secret: dev-only-secret-change-me-0123456789abcdef
