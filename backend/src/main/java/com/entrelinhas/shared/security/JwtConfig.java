@@ -1,6 +1,7 @@
 package com.entrelinhas.shared.security;
 
 import java.nio.charset.StandardCharsets;
+import java.time.Clock;
 
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
@@ -9,10 +10,12 @@ import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
-import org.springframework.security.oauth2.jwt.JwtValidators;
+import org.springframework.security.oauth2.jwt.JwtIssuerValidator;
+import org.springframework.security.oauth2.jwt.JwtTimestampValidator;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 
@@ -26,12 +29,16 @@ public class JwtConfig {
 	}
 
 	@Bean
-	JwtDecoder jwtDecoder(JwtProperties properties) {
+	JwtDecoder jwtDecoder(JwtProperties properties, Clock clock) {
 		NimbusJwtDecoder decoder = NimbusJwtDecoder.withSecretKey(secretKey(properties))
 			.macAlgorithm(MacAlgorithm.HS256)
 			.build();
-		// Checks the expiration ("exp") and that the token was issued by this API ("iss")
-		decoder.setJwtValidator(JwtValidators.createDefaultWithIssuer(properties.issuer()));
+		// Expiration ("exp") judged by the app's Clock, and the token must come from this
+		// API ("iss")
+		JwtTimestampValidator expiration = new JwtTimestampValidator();
+		expiration.setClock(clock);
+		decoder.setJwtValidator(
+				new DelegatingOAuth2TokenValidator<>(expiration, new JwtIssuerValidator(properties.issuer())));
 		return decoder;
 	}
 

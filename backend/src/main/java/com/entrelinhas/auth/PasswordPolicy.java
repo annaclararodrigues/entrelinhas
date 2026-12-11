@@ -58,22 +58,26 @@ public class PasswordPolicy {
 		if (length < MIN_LENGTH) {
 			throw new InvalidPasswordException(PasswordViolation.TOO_SHORT);
 		}
-		if (length > MAX_LENGTH || password.getBytes(StandardCharsets.UTF_8).length > MAX_BYTES) {
+		if (length > MAX_LENGTH || !fitsInBcrypt(password)) {
 			throw new InvalidPasswordException(PasswordViolation.TOO_LONG);
 		}
 
 		String lower = password.toLowerCase(Locale.ROOT);
-		if (commonPasswords.contains(lower)) {
+		String compact = lower.replaceAll("\\s+", "");
+		if (commonPasswords.contains(lower) || commonPasswords.contains(compact)) {
 			throw new InvalidPasswordException(PasswordViolation.TOO_COMMON);
 		}
 
-		String compact = lower.replaceAll("\\s+", "");
 		if (containsPersonalData(compact, email)) {
 			throw new InvalidPasswordException(PasswordViolation.CONTAINS_PERSONAL_DATA);
 		}
 		if (isPredictable(compact)) {
 			throw new InvalidPasswordException(PasswordViolation.PREDICTABLE);
 		}
+	}
+
+	static boolean fitsInBcrypt(String password) {
+		return password.getBytes(StandardCharsets.UTF_8).length <= MAX_BYTES;
 	}
 
 	private static boolean containsPersonalData(String compact, String email) {

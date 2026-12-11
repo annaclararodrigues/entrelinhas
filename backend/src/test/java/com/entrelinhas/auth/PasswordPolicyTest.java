@@ -53,6 +53,11 @@ class PasswordPolicyTest {
 	}
 
 	@Test
+	void rejectsCommonPasswordEvenWithSpaces_RN12() {
+		assertViolation("Correct Horse Battery Staple", PasswordViolation.TOO_COMMON);
+	}
+
+	@Test
 	void bundledListRejectsLongCommonPasswords_RN12() {
 		PasswordPolicy bundled = new PasswordPolicy();
 

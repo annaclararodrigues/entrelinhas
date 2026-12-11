@@ -57,7 +57,10 @@ public class AuthService {
 	public AuthResponse login(LoginRequest request) {
 		String password = PasswordPolicy.normalize(request.password());
 		Reader reader = readers.findByEmail(request.email()).orElse(null);
-		boolean matches = passwordEncoder.matches(password, reader != null ? reader.getPasswordHash() : dummyHash);
+		// Past 72 bytes BCrypt would compare only the start, so a longer password never
+		// matches
+		boolean matches = PasswordPolicy.fitsInBcrypt(password)
+				&& passwordEncoder.matches(password, reader != null ? reader.getPasswordHash() : dummyHash);
 
 		if (reader == null || !matches) {
 			throw new InvalidCredentialsException();

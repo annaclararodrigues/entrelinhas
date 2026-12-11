@@ -34,23 +34,20 @@ public class ProblemDetailsSecurityHandler implements AuthenticationEntryPoint, 
 	public void commence(HttpServletRequest request, HttpServletResponse response,
 			AuthenticationException authException) throws IOException {
 		response.setHeader(HttpHeaders.WWW_AUTHENTICATE, "Bearer");
-		write(response, request, HttpStatus.UNAUTHORIZED, "Authentication is required");
+		write(response, HttpStatus.UNAUTHORIZED, "Authentication is required");
 	}
 
 	@Override
 	public void handle(HttpServletRequest request, HttpServletResponse response,
 			AccessDeniedException accessDeniedException) throws IOException {
-		write(response, request, HttpStatus.FORBIDDEN, "You are not allowed to access this resource");
+		write(response, HttpStatus.FORBIDDEN, "You are not allowed to access this resource");
 	}
 
-	private void write(HttpServletResponse response, HttpServletRequest request, HttpStatus status, String detail)
-			throws IOException {
+	private void write(HttpServletResponse response, HttpStatus status, String detail) throws IOException {
 		Map<String, Object> problem = new LinkedHashMap<>();
-		problem.put("type", "about:blank");
 		problem.put("title", status.getReasonPhrase());
 		problem.put("status", status.value());
 		problem.put("detail", detail);
-		problem.put("instance", request.getRequestURI());
 		response.setStatus(status.value());
 		response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
 		jsonMapper.writeValue(response.getOutputStream(), problem);

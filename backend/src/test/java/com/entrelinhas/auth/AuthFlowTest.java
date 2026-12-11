@@ -10,13 +10,16 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 import com.entrelinhas.TestcontainersConfiguration;
 import com.entrelinhas.reader.Reader;
 import com.entrelinhas.reader.ReaderRepository;
 import com.jayway.jsonpath.JsonPath;
+import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,6 +34,7 @@ import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
+import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
@@ -171,16 +175,17 @@ class AuthFlowTest {
 	}
 
 	@Test
+	void loginComparesThePasswordBeyond72Bytes_RN04() throws Exception {
+		// 64 characters and 72 bytes: the longest password allowed, and all BCrypt reads
+		String longest = "ã".repeat(8) + "caminhando devagar pela beira do rio azul ao entardecer!";
+		register("Anna", "anna@example.com", longest).andExpect(status().isCreated());
+
+		login("anna@example.com", longest + " e mais um pouco").andExpect(status().isUnauthorized());
+	}
+
+	@Test
 	void expiredTokenIsRejected_RN07() throws Exception {
-		Instant past = Instant.now().minusSeconds(7200);
-		JwtClaimsSet claims = JwtClaimsSet.builder()
-			.subject(UUID.randomUUID().toString())
-			.issuedAt(past)
-			.expiresAt(past.plusSeconds(3600))
-			.build();
-		String expired = jwtEncoder
-			.encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), claims))
-			.getTokenValue();
+		String expired = sign(jwtEncoder, Instant.now().minusSeconds(3600));
 
 		mockMvc.perform(get("/api/readers/me").header(HttpHeaders.AUTHORIZATION, "Bearer " + expired))
 			.andExpect(status().isUnauthorized())
@@ -188,9 +193,15 @@ class AuthFlowTest {
 	}
 
 	@Test
-	void tamperedTokenIsRejected_RN11() throws Exception {
-		mockMvc.perform(get("/api/readers/me").header(HttpHeaders.AUTHORIZATION, "Bearer not.a.token"))
-			.andExpect(status().isUnauthorized());
+	void malformedOrForgedTokenIsRejected_RN11() throws Exception {
+		JwtEncoder anotherKey = new NimbusJwtEncoder(
+				new ImmutableSecret<>("a-different-secret-of-at-least-32-bytes".getBytes(StandardCharsets.UTF_8)));
+		String forged = sign(anotherKey, Instant.now().plusSeconds(3600));
+
+		for (String token : List.of("not.a.token", forged)) {
+			mockMvc.perform(get("/api/readers/me").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+				.andExpect(status().isUnauthorized());
+		}
 	}
 
 	@Test
@@ -198,6 +209,18 @@ class AuthFlowTest {
 		mockMvc.perform(get("/api/health")).andExpect(status().isOk());
 		mockMvc.perform(get("/v3/api-docs")).andExpect(status().isOk());
 		mockMvc.perform(get("/swagger-ui.html")).andExpect(status().is3xxRedirection());
+	}
+
+	// Valid in every way except possibly the key or the expiration
+	private static String sign(JwtEncoder encoder, Instant expiresAt) {
+		JwtClaimsSet claims = JwtClaimsSet.builder()
+			.issuer("entrelinhas")
+			.subject(UUID.randomUUID().toString())
+			.issuedAt(expiresAt.minusSeconds(3600))
+			.expiresAt(expiresAt)
+			.build();
+		return encoder.encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), claims))
+			.getTokenValue();
 	}
 
 	private ResultActions register(String name, String email, String password) throws Exception {
