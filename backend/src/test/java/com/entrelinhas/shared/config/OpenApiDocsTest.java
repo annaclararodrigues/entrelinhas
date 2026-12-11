@@ -30,8 +30,7 @@ class OpenApiDocsTest {
 
 	@Test
 	void swaggerUiIsAvailable() throws Exception {
-		mockMvc.perform(get("/swagger-ui.html"))
-			.andExpect(status().is3xxRedirection());
+		mockMvc.perform(get("/swagger-ui.html")).andExpect(status().is3xxRedirection());
 	}
 
 }

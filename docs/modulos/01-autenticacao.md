@@ -33,8 +33,8 @@ Regras de negócio: RN01 a RN16 em [regras-de-negocio.md](../regras-de-negocio.m
 | `id` | `uuid` | PK |
 | `name` | `varchar(100)` | not null |
 | `email` | `varchar(254)` | not null, unique, `CHECK (email = lower(btrim(email)))` |
-| `password_hash` | `varchar(72)` | not null, hash BCrypt (60 caracteres) |
-| `email_verified_at` | `timestamptz` | null enquanto o e-mail não foi confirmado |
+| `password_hash` | `varchar(72)` | not null, hash BCrypt com o prefixo do algoritmo (`{bcrypt}` + 60 caracteres) |
+| `email_verified_at` | `timestamptz` | null enquanto o e-mail não foi confirmado; entra na V4, com a confirmação de e-mail (#24) |
 | `created_at` | `timestamptz` | not null, default `now()` |
 
 - **E-mail normalizado no banco:** o código normaliza antes de salvar, e a `CHECK` garante no banco que nenhum e-mail fora do padrão entra, mantendo o índice único confiável e as buscas simples (`email = ?`). O custo é exibir o e-mail sempre em minúsculas. Normalizações de provedor (pontos e `+algo` do Gmail) não são aplicadas.
@@ -94,9 +94,11 @@ Os links de confirmação de e-mail e de recuperação de senha.
 
 O token dos links vai no corpo da requisição, e não na URL da API, para não aparecer em logs. O link do e-mail aponta para uma tela do front (`/confirmar-email?token=...`, `/nova-senha?token=...`), e a tela envia o token para a API.
 
-O corpo das respostas de autenticação traz `accessToken`, `expiresIn` (segundos) e o leitor (`id`, `name`, `email`, `emailVerified`), para o front não precisar de uma segunda chamada logo depois do login.
+O corpo das respostas de autenticação traz `accessToken`, `expiresIn` (segundos) e o leitor (`id`, `name`, `email` e, a partir da #24, `emailVerified`), para o front não precisar de uma segunda chamada logo depois do login.
 
 Sem token, ou com token inválido ou expirado, a API responde 401 em Problem Details.
+
+Erros de regra de negócio também vêm em Problem Details, com uma propriedade `code` estável (ex.: `EMAIL_ALREADY_REGISTERED`, `PASSWORD_TOO_SHORT`). O `detail` fica em inglês, e o front mostra a mensagem em português a partir do `code`, sem depender do texto.
 
 ### Renovação
 
