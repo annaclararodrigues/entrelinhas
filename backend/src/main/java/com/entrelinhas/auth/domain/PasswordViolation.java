@@ -1,4 +1,4 @@
-package com.entrelinhas.auth;
+package com.entrelinhas.auth.domain;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;

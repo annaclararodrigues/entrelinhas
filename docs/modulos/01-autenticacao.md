@@ -50,12 +50,13 @@ Regras de negócio: RN01 a RN16 em [regras-de-negocio.md](../regras-de-negocio.m
 | `family_id` | `uuid` | not null, índice; igual para todos os tokens de um login |
 | `expires_at` | `timestamptz` | not null |
 | `revoked_at` | `timestamptz` | null enquanto o token vale |
-| `revoked_reason` | `varchar(20)` | `ROTATED`, `LOGOUT` ou `REUSE`; null enquanto o token vale |
+| `revoked_reason` | `varchar(20)` | `ROTATED`, `LOGOUT` ou `REUSE`; null enquanto o token vale; uma `CHECK` exige que `revoked_at` e `revoked_reason` sejam nulos ou preenchidos juntos |
 | `created_at` | `timestamptz` | not null, default `now()` |
 
 Um token vale se `revoked_at` é nulo e `expires_at` está no futuro. Os revogados ficam até expirar (servem para detectar reuso), e uma tarefa diária (`@Scheduled`) apaga os expirados.
 
 - **SHA-256 e não BCrypt no token de renovação:** o token é aleatório, com 256 bits, e não dá para adivinhar como uma senha. Um hash rápido basta, e permite buscar pelo hash com o índice único.
+- **Índice também em `reader_id`:** o Postgres não indexa chaves estrangeiras sozinho, e o índice serve ao `on delete cascade` e à recuperação de senha (#25), que revoga todas as famílias do leitor.
 
 ### `one_time_tokens` (V4)
 
@@ -84,8 +85,8 @@ Os links de confirmação de e-mail e de recuperação de senha.
 | --- | --- | --- |
 | `POST /api/auth/register` | Sim | 201, token de acesso no corpo, cookie de renovação |
 | `POST /api/auth/login` | Sim | 200, token de acesso no corpo, cookie de renovação |
-| `POST /api/auth/refresh` | Sim (usa o cookie) | 200, token de acesso novo, cookie novo |
-| `POST /api/auth/logout` | Sim (usa o cookie) | 204, cookie apagado |
+| `POST /api/auth/refresh` | Sim (usa o cookie) | 200, mesmo corpo do login e cookie novo; 401 com `code` `INVALID_REFRESH_TOKEN` |
+| `POST /api/auth/logout` | Sim (usa o cookie) | 204, cookie apagado; também sem cookie ou com token inválido |
 | `GET /api/readers/me` | Não | 200, id, nome, e-mail, e-mail confirmado e data de cadastro |
 | `POST /api/auth/email-verification` | Não | 202, reenvia o e-mail de confirmação; 429 se o último foi há menos de 1 minuto |
 | `POST /api/auth/email-verification/confirm` | Sim | 204 com o token do link; 400 se inválido, expirado ou usado |
@@ -104,11 +105,13 @@ Erros de regra de negócio também vêm em Problem Details, com uma propriedade 
 
 1. O front chama `POST /api/auth/refresh`, e o navegador envia o cookie sozinho.
 2. O back calcula o hash e busca o token.
-   - Não encontrado ou expirado: 401.
-   - Revogado por rotação há até 30 s: **corrida** (duas abas, resposta perdida). Responde 401 sem revogar nada.
+   - Sem cookie, não encontrado ou expirado: 401.
+   - Revogado por rotação há até 30 s: **corrida** (duas abas, resposta perdida). Responde 401 sem revogar nada e **sem apagar o cookie**: o navegador já pode ter o cookie novo, e apagá-lo derrubaria a sessão boa. Nos outros casos de 401, o cookie é apagado. Com duas abas, a segunda tenta de novo e já usa o cookie novo. Com a resposta perdida, o navegador não recebeu o cookie novo: a janela só evita revogar a família, e o leitor entra de novo. Por isso o front tenta de novo uma vez só, e não em laço (depois de 30 s, a nova tentativa seria tratada como reuso).
    - Revogado em qualquer outro caso: **reuso**. Revoga a família inteira (`REUSE`) e responde 401.
    - Válido: revoga o token (`ROTATED`), cria outro na mesma família, com mais 7 dias, e devolve um token de acesso novo e o cookie novo.
-3. A revogação e a criação ficam na mesma transação.
+3. A revogação e a criação ficam na mesma transação. A revogação é um `UPDATE ... WHERE revoked_at IS NULL`: se duas requisições com o mesmo token chegam juntas, só uma altera a linha, e a outra é tratada como corrida. A detecção de reuso trava antes os tokens da família (`SELECT ... FOR UPDATE`), para esperar uma rotação em andamento e revogar também o token que ela cria.
+4. O logout revoga a família do token (`LOGOUT`), mesmo que ele já tenha sido substituído, e apaga o cookie. A família é a sessão do dispositivo: assim também morre um token novo que o navegador não chegou a receber (resposta perdida). Não conta como reuso. Sem cookie ou com token desconhecido, responde 204 do mesmo jeito.
+5. A tarefa diária roda às 04:00 UTC (`app.refresh-token.cleanup-cron`). A validade (7 dias) e a janela de tolerância (30 s) também ficam em `app.refresh-token`.
 
 ### Front
 

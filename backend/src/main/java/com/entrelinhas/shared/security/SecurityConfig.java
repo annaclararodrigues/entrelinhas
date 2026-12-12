@@ -20,20 +20,22 @@ public class SecurityConfig {
 		return http
 			// Answers CORS preflight requests before authentication
 			.cors(Customizer.withDefaults())
-			// Safe without CSRF tokens: auth uses the Authorization header (ADR 005)
+			// Safe without CSRF tokens: auth uses the Authorization header, and the only
+			// cookie (refresh token) is SameSite=Strict (ADR 005)
 			.csrf(AbstractHttpConfigurer::disable)
 			.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-			.authorizeHttpRequests(
-					auth -> auth.requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login")
-						.permitAll()
-						.requestMatchers(HttpMethod.GET, "/api/health", "/actuator/health")
-						.permitAll()
-						.requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**")
-						.permitAll()
-						.requestMatchers("/error")
-						.permitAll()
-						.anyRequest()
-						.authenticated())
+			.authorizeHttpRequests(auth -> auth
+				.requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login", "/api/auth/refresh",
+						"/api/auth/logout")
+				.permitAll()
+				.requestMatchers(HttpMethod.GET, "/api/health", "/actuator/health")
+				.permitAll()
+				.requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**")
+				.permitAll()
+				.requestMatchers("/error")
+				.permitAll()
+				.anyRequest()
+				.authenticated())
 			.oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults())
 				.authenticationEntryPoint(problemHandler)
 				.accessDeniedHandler(problemHandler))

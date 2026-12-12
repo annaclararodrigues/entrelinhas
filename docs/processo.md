@@ -195,8 +195,13 @@ Exemplos: `feat(auth): add JWT login endpoint`, `test(shelf): cover invalid stat
 
 ### Código
 
-- Back em camadas: `controller` → `service` → `repository`, com DTOs de entrada e saída (nunca expor entidade na API)
 - Pacotes por módulo de negócio (`auth`, `livro`, `estante`, `ligacao`, `voto`), não por tipo de classe
+- Dentro de cada módulo, dois pacotes:
+  - `domain`: entidades, repositórios, services, models e exceções de regra de negócio
+  - `web`: controllers e DTOs (requests e responses), e o que for detalhe de HTTP, como cookies
+- `web` depende de `domain`, nunca o contrário
+- Cada camada tem seu objeto: a entidade fica entre repositório e service; o service devolve um model (record imutável, montado dentro da transação); o controller converte o model no DTO da resposta. A entidade nunca sai do service, e o domínio não conhece o formato da API
+- O controller passa ao service os campos do request, e não o request em si
 - Migrations do Flyway nunca são editadas depois de entrar na `main`: mudança = migration nova
 - Nomes de código em inglês ou em português? **Decidir no Módulo 0 e manter.** Sugestão: código em inglês, documentação em português
 

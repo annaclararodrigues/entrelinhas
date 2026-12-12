@@ -19,6 +19,13 @@ app:
   jwt:
     issuer: entrelinhas
     access-token-ttl: 1h
+  refresh-token:
+    # Each refresh grants another 7 days: a sliding session with no absolute limit (RN07)
+    ttl: 7d
+    # A token replaced this recently is a race between tabs, not reuse (RN09)
+    reuse-grace-period: 30s
+    # Daily, at 04:00 UTC
+    cleanup-cron: "0 0 4 * * *"
 
 springdoc:
   paths-to-match: /api/**
