@@ -7,6 +7,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import com.entrelinhas.auth.domain.RefreshTokenService.Rotation;
 import com.entrelinhas.reader.domain.Reader;
 import com.entrelinhas.reader.domain.ReaderRepository;
 import com.entrelinhas.reader.domain.ReaderModel;
@@ -26,6 +27,8 @@ public class AuthService {
 	private final PasswordPolicy passwordPolicy;
 
 	private final AccessTokenService accessTokens;
+
+	private final RefreshTokenService refreshTokens;
 
 	// Checked when the email does not exist, so a failed login takes the same time either
 	// way
@@ -68,8 +71,29 @@ public class AuthService {
 		return startSession(reader);
 	}
 
+	public AuthSession refresh(String refreshToken) {
+		if (refreshToken == null || refreshToken.isBlank()) {
+			throw new InvalidRefreshTokenException(false);
+		}
+		return switch (refreshTokens.rotate(refreshToken)) {
+			case Rotation.Rotated(ReaderModel reader, String newRefreshToken) -> session(reader, newRefreshToken);
+			case Rotation.Rejected(boolean recentlyReplaced) ->
+				throw new InvalidRefreshTokenException(recentlyReplaced);
+		};
+	}
+
+	public void logout(String refreshToken) {
+		if (refreshToken != null && !refreshToken.isBlank()) {
+			refreshTokens.endSession(refreshToken);
+		}
+	}
+
 	private AuthSession startSession(Reader reader) {
-		return new AuthSession(accessTokens.issue(reader.getId()), ReaderModel.from(reader));
+		return session(ReaderModel.from(reader), refreshTokens.startFamily(reader));
+	}
+
+	private AuthSession session(ReaderModel reader, String refreshToken) {
+		return new AuthSession(accessTokens.issue(reader.id()), reader, refreshToken);
 	}
 
 }
