@@ -9,3 +9,6 @@ app:
   cors:
     # Comma-separated list, e.g. https://entrelinhas.pages.dev
     allowed-origins: ${CORS_ALLOWED_ORIGINS}
+  jwt:
+    # At least 32 bytes, e.g. generated with: openssl rand -base64 48
+    secret: ${JWT_SECRET}
