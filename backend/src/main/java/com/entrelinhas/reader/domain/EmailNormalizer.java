@@ -1,4 +1,4 @@
-package com.entrelinhas.reader;
+package com.entrelinhas.reader.domain;
 
 import java.util.Locale;
 

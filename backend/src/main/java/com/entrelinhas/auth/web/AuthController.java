@@ -1,4 +1,4 @@
-package com.entrelinhas.auth;
+package com.entrelinhas.auth.web;
 
 import java.net.URI;
 
@@ -13,6 +13,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.entrelinhas.auth.domain.AuthService;
+
 @RestController
 @RequestMapping("/api/auth")
 @Tag(name = "Authentication")
@@ -24,14 +26,15 @@ public class AuthController {
 	@PostMapping("/register")
 	@Operation(summary = "Create an account and log in")
 	public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest request) {
-		AuthResponse response = authService.register(request);
+		AuthResponse response = AuthResponse
+			.from(authService.register(request.name(), request.email(), request.password()));
 		return ResponseEntity.created(URI.create("/api/readers/me")).body(response);
 	}
 
 	@PostMapping("/login")
 	@Operation(summary = "Log in with email and password")
 	public AuthResponse login(@Valid @RequestBody LoginRequest request) {
-		return authService.login(request);
+		return AuthResponse.from(authService.login(request.email(), request.password()));
 	}
 
 }

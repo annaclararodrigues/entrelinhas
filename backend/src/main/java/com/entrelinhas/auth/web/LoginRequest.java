@@ -1,8 +1,8 @@
-package com.entrelinhas.auth;
+package com.entrelinhas.auth.web;
 
 import jakarta.validation.constraints.NotBlank;
 
-import com.entrelinhas.reader.EmailNormalizer;
+import com.entrelinhas.reader.domain.EmailNormalizer;
 
 public record LoginRequest(@NotBlank String email, @NotBlank String password) {
 

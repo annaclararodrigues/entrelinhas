@@ -1,4 +1,4 @@
-package com.entrelinhas.auth;
+package com.entrelinhas.auth.domain;
 
 import org.springframework.http.HttpStatus;
 

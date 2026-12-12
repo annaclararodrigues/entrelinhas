@@ -1,4 +1,4 @@
-package com.entrelinhas.auth;
+package com.entrelinhas.auth.domain;
 
 import jakarta.annotation.PostConstruct;
 
@@ -7,9 +7,9 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import com.entrelinhas.reader.Reader;
-import com.entrelinhas.reader.ReaderRepository;
-import com.entrelinhas.reader.ReaderResponse;
+import com.entrelinhas.reader.domain.Reader;
+import com.entrelinhas.reader.domain.ReaderRepository;
+import com.entrelinhas.reader.domain.ReaderModel;
 
 /**
  * No {@code @Transactional}: each repository call already runs in its own transaction,
@@ -36,14 +36,14 @@ public class AuthService {
 		this.dummyHash = passwordEncoder.encode("timing-protection-placeholder");
 	}
 
-	public AuthResponse register(RegisterRequest request) {
-		String password = PasswordPolicy.normalize(request.password());
-		passwordPolicy.check(password, request.email());
+	public AuthSession register(String name, String email, String rawPassword) {
+		String password = PasswordPolicy.normalize(rawPassword);
+		passwordPolicy.check(password, email);
 
-		if (readers.existsByEmail(request.email())) {
+		if (readers.existsByEmail(email)) {
 			throw new EmailAlreadyRegisteredException();
 		}
-		Reader reader = new Reader(request.name(), request.email(), passwordEncoder.encode(password));
+		Reader reader = new Reader(name, email, passwordEncoder.encode(password));
 		try {
 			readers.saveAndFlush(reader);
 		}
@@ -51,12 +51,12 @@ public class AuthService {
 			// Two simultaneous registrations with the same email
 			throw new EmailAlreadyRegisteredException();
 		}
-		return AuthResponse.of(accessTokens.issue(reader), ReaderResponse.from(reader));
+		return startSession(reader);
 	}
 
-	public AuthResponse login(LoginRequest request) {
-		String password = PasswordPolicy.normalize(request.password());
-		Reader reader = readers.findByEmail(request.email()).orElse(null);
+	public AuthSession login(String email, String rawPassword) {
+		String password = PasswordPolicy.normalize(rawPassword);
+		Reader reader = readers.findByEmail(email).orElse(null);
 		// Past 72 bytes BCrypt would compare only the start, so a longer password never
 		// matches
 		boolean matches = PasswordPolicy.fitsInBcrypt(password)
@@ -65,7 +65,11 @@ public class AuthService {
 		if (reader == null || !matches) {
 			throw new InvalidCredentialsException();
 		}
-		return AuthResponse.of(accessTokens.issue(reader), ReaderResponse.from(reader));
+		return startSession(reader);
+	}
+
+	private AuthSession startSession(Reader reader) {
+		return new AuthSession(accessTokens.issue(reader.getId()), ReaderModel.from(reader));
 	}
 
 }

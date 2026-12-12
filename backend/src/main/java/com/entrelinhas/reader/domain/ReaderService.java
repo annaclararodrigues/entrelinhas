@@ -1,4 +1,4 @@
-package com.entrelinhas.reader;
+package com.entrelinhas.reader.domain;
 
 import java.util.UUID;
 
@@ -15,9 +15,9 @@ public class ReaderService {
 	private final ReaderRepository readers;
 
 	@Transactional(readOnly = true)
-	public ReaderResponse findById(UUID id) {
+	public ReaderModel findById(UUID id) {
 		return readers.findById(id)
-			.map(ReaderResponse::from)
+			.map(ReaderModel::from)
 			.orElseThrow(() -> new ResourceNotFoundException("Reader", id));
 	}
 
