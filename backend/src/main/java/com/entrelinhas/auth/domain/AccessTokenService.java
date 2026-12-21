@@ -1,7 +1,8 @@
-package com.entrelinhas.auth;
+package com.entrelinhas.auth.domain;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.UUID;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
@@ -11,7 +12,6 @@ import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.stereotype.Service;
 
-import com.entrelinhas.reader.Reader;
 import com.entrelinhas.shared.security.JwtProperties;
 
 @Service
@@ -24,11 +24,11 @@ public class AccessTokenService {
 
 	private final Clock clock;
 
-	public AccessToken issue(Reader reader) {
+	public AccessToken issue(UUID readerId) {
 		Instant now = clock.instant();
 		JwtClaimsSet claims = JwtClaimsSet.builder()
 			.issuer(properties.issuer())
-			.subject(reader.getId().toString())
+			.subject(readerId.toString())
 			.issuedAt(now)
 			.expiresAt(now.plus(properties.accessTokenTtl()))
 			.build();

@@ -1,4 +1,4 @@
-package com.entrelinhas.auth;
+package com.entrelinhas.auth.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -16,8 +16,8 @@ import java.util.List;
 import java.util.UUID;
 
 import com.entrelinhas.TestcontainersConfiguration;
-import com.entrelinhas.reader.Reader;
-import com.entrelinhas.reader.ReaderRepository;
+import com.entrelinhas.reader.domain.Reader;
+import com.entrelinhas.reader.domain.ReaderRepository;
 import com.jayway.jsonpath.JsonPath;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import org.junit.jupiter.api.BeforeEach;

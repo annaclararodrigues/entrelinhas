@@ -1,4 +1,4 @@
-package com.entrelinhas.reader;
+package com.entrelinhas.reader.web;
 
 import java.util.UUID;
 
@@ -12,6 +12,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.entrelinhas.reader.domain.ReaderService;
+
 @RestController
 @RequestMapping("/api/readers")
 @Tag(name = "Readers")
@@ -24,7 +26,7 @@ public class ReaderController {
 	@Operation(summary = "The logged-in reader")
 	@SecurityRequirement(name = "bearer")
 	public ReaderResponse me(@AuthenticationPrincipal Jwt jwt) {
-		return readerService.findById(UUID.fromString(jwt.getSubject()));
+		return ReaderResponse.from(readerService.findById(UUID.fromString(jwt.getSubject())));
 	}
 
 }
