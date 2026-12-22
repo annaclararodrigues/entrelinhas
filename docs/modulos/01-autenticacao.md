@@ -116,7 +116,7 @@ Erros de regra de negócio também vêm em Problem Details, com uma propriedade 
 ### Front
 
 - **AuthService** com o leitor e o token de acesso em signals, só na memória.
-- **Interceptor:** anexa `Authorization: Bearer` nas chamadas para `/api`. Num 401, faz uma única renovação e repete a requisição. Se várias requisições recebem 401 juntas, todas esperam a mesma renovação. Se a renovação falha, tenta mais uma vez (cobre a janela de tolerância, porque o cookie novo já está no navegador); se falhar de novo, limpa a sessão e leva para o login.
+- **Interceptor:** anexa `Authorization: Bearer` nas chamadas para `/api`. Num 401, faz uma única renovação e repete a requisição. Se várias requisições recebem 401 juntas, todas esperam a mesma renovação. Se a renovação recebe 401, espera 300 ms e tenta mais uma vez (cobre a janela de tolerância, porque o cookie novo já está no navegador); se receber 401 de novo, limpa a sessão e leva para o login. Falha de rede ou erro 5xx não encerra a sessão.
 - **Inicialização:** o app tenta uma renovação ao abrir, para recuperar a sessão depois de recarregar a página.
 - **Guard** nas rotas que exigem login, e telas de cadastro e login que levam para a home quem já está logado.
 - **Logout** na barra superior.
